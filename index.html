@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five Nights at Ambalabu's</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Oswald:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: #000;
+    font-family: 'Oswald', sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    color: #fff;
+    user-select: none;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { position: absolute; width: 100%; height: 100%; display: none; }
+  .screen.active { display: flex; }
+
+  /* ===== INTRO SCREEN ===== */
+  #introScreen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    z-index: 100;
+  }
+  #introTitle {
+    font-family: 'Creepster', cursive;
+    font-size: 56px;
+    color: #c8a400;
+    text-shadow: 0 0 20px #ff6600, 2px 2px 0 #5a3a00;
+    letter-spacing: 4px;
+    text-align: center;
+    margin-bottom: 10px;
+    animation: flicker 3s infinite;
+  }
+  #introSub {
+    font-size: 18px;
+    color: #aaa;
+    letter-spacing: 6px;
+    margin-bottom: 40px;
+  }
+  #ambalabIntroImg {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    margin-bottom: 30px;
+    animation: pulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(255, 150, 0, 0.7));
+    border-radius: 50%;
+    border: 3px solid #c8a400;
+  }
+  #introImgPlaceholder {
+    width: 220px;
+    height: 220px;
+    margin-bottom: 30px;
+    background: radial-gradient(circle, #3a2000, #1a0a00);
+    border: 3px solid #c8a400;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    animation: pulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(255, 150, 0, 0.7));
+  }
+  #introText {
+    font-size: 16px;
+    color: #ccc;
+    text-align: center;
+    max-width: 500px;
+    line-height: 1.8;
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  #introTimer {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 20px;
+  }
+  #startBtn {
+    padding: 15px 50px;
+    font-family: 'Creepster', cursive;
+    font-size: 28px;
+    background: #8b0000;
+    color: #ffd700;
+    border: 3px solid #ffd700;
+    cursor: pointer;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px #ffd700;
+    transition: all 0.3s;
+    display: none;
+  }
+  #startBtn:hover {
+    background: #c00;
+    box-shadow: 0 0 20px #ffd700;
+    transform: scale(1.05);
+  }
+  #introProgress {
+    width: 300px;
+    height: 6px;
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 3px;
+    margin-bottom: 15px;
+    overflow: hidden;
+  }
+  #introProgressBar {
+    height: 100%;
+    background: linear-gradient(90deg, #c8a400, #ff6600);
+    width: 0%;
+    transition: width 0.5s;
+  }
+
+  /* ===== MAIN MENU ===== */
+  #menuScreen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a0a00 0%, #000 70%);
+  }
+  #menuTitle {
+    font-family: 'Creepster', cursive;
+    font-size: 64px;
+    color: #c8a400;
+    text-shadow: 0 0 30px #ff6600, 3px 3px 0 #5a3a00;
+    letter-spacing: 5px;
+    text-align: center;
+    margin-bottom: 5px;
+    animation: flicker 4s infinite;
+  }
+  #menuSub {
+    font-size: 14px;
+    color: #888;
+    letter-spacing: 8px;
+    margin-bottom: 60px;
+  }
+  .menuBtn {
+    display: block;
+    padding: 12px 60px;
+    margin: 8px 0;
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    background: transparent;
+    color: #c8a400;
+    border: 2px solid #c8a400;
+    cursor: pointer;
+    letter-spacing: 4px;
+    transition: all 0.2s;
+    width: 280px;
+    text-align: center;
+  }
+  .menuBtn:hover {
+    background: rgba(200, 164, 0, 0.15);
+    color: #ffd700;
+    border-color: #ffd700;
+    box-shadow: 0 0 15px rgba(200,164,0,0.4);
+  }
+  #nightLabel {
+    font-size: 13px;
+    color: #555;
+    margin-top: 20px;
+    letter-spacing: 3px;
+  }
+
+  /* ===== GAME SCREEN ===== */
+  #gameScreen {
+    flex-direction: column;
+    background: #000;
+  }
+
+  /* Office area - main view */
+  #officeView {
+    position: relative;
+    width: 100%;
+    height: 75%;
+    overflow: hidden;
+    background: #0a0a0a;
+  }
+
+  /* Office background */
+  #officeBg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+      linear-gradient(to bottom, #0d0d0d 0%, #1a1a1a 40%, #111 100%);
+    overflow: hidden;
+  }
+
+  /* Desk elements */
+  .desk-line {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 35%;
+    background: linear-gradient(to bottom, #2a1a0a 0%, #1a0e05 100%);
+    border-top: 3px solid #3a2a10;
+  }
+  .desk-fan {
+    position: absolute;
+    bottom: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 50px;
+    background: #2a2a2a;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: #555;
+    font-family: monospace;
+  }
+  .desk-monitor {
+    position: absolute;
+    bottom: 34%;
+    left: 30%;
+    width: 60px;
+    height: 40px;
+    background: #1a1a2e;
+    border: 2px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6px;
+    color: #0f0;
+    font-family: monospace;
+    text-align: center;
+  }
+
+  /* Walls */
+  .wall-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 20%;
+    height: 65%;
+    background: linear-gradient(to right, #0a0a0a, #111);
+    border-right: 2px solid #1a1a1a;
+  }
+  .wall-right {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20%;
+    height: 65%;
+    background: linear-gradient(to left, #0a0a0a, #111);
+    border-left: 2px solid #1a1a1a;
+  }
+
+  /* Door areas */
+  .door-area {
+    position: absolute;
+    top: 10%;
+    width: 12%;
+    height: 70%;
+    background: #050505;
+    border: 3px solid #1a1a1a;
+    cursor: pointer;
+  }
+  .door-area.left { left: 5%; }
+  .door-area.right { right: 5%; }
+
+  .door-panel {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, #0a0a0a, #050505);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .door-panel.closed {
+    background: linear-gradient(to bottom, #3a2010, #2a1808) !important;
+    border: 2px solid #5a3010;
+  }
+  .door-label {
+    font-size: 9px;
+    color: #333;
+    letter-spacing: 2px;
+    position: absolute;
+    bottom: 5px;
+    text-align: center;
+    width: 100%;
+  }
+  .door-closed-bar {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(60,30,10,0.8) 0px, rgba(60,30,10,0.8) 8px,
+      rgba(40,20,5,0.8) 8px, rgba(40,20,5,0.8) 16px
+    );
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #c8a400;
+    letter-spacing: 1px;
+  }
+  .door-panel.closed .door-closed-bar { display: flex; }
+
+  /* Light buttons */
+  .light-btn {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid #555;
+    background: #222;
+    cursor: pointer;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: all 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: #888;
+  }
+  .light-btn.left { left: 18%; }
+  .light-btn.right { right: 18%; }
+  .light-btn.on { background: #ffffaa; border-color: #ffff00; box-shadow: 0 0 15px #ffff00; color: #000; }
+  .light-btn:hover { background: #333; }
+
+  /* Door button */
+  .door-btn {
+    position: absolute;
+    width: 25px;
+    height: 50px;
+    border-radius: 4px;
+    border: 2px solid #555;
+    background: #222;
+    cursor: pointer;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7px;
+    color: #888;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 2px;
+  }
+  .door-btn.left { left: 17%; }
+  .door-btn.right { right: 17%; }
+  .door-btn.closed { background: #8b0000; border-color: #ff0000; color: #fff; box-shadow: 0 0 10px #ff0000; }
+
+  /* Light overlay when checking doors */
+  #lightOverlayLeft, #lightOverlayRight {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 30%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  #lightOverlayLeft { left: 0; background: radial-gradient(ellipse at 0% 50%, rgba(255,255,180,0.25), transparent 70%); }
+  #lightOverlayRight { right: 0; background: radial-gradient(ellipse at 100% 50%, rgba(255,255,180,0.25), transparent 70%); }
+
+  /* Animatronic at door */
+  .animatronic-at-door {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .animatronic-at-door img, .animatronic-at-door .amb-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.3) sepia(1) hue-rotate(300deg) saturate(3);
+    animation: doorShake 0.15s infinite;
+  }
+  .animatronic-at-door .amb-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    background: #1a0000;
+    color: #ff0000;
+    text-shadow: 0 0 20px #ff0000;
+  }
+  .animatronic-at-door.visible { display: flex; }
+
+  @keyframes doorShake {
+    0% { transform: translateX(-1px); }
+    50% { transform: translateX(1px); }
+    100% { transform: translateX(-1px); }
+  }
+
+  /* Camera monitor */
+  #cameraPanel {
+    position: absolute;
+    bottom: 36%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 55px;
+    background: #111;
+    border: 2px solid #333;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 10;
+  }
+  #camIcon { font-size: 18px; }
+  #camText { font-size: 7px; color: #888; letter-spacing: 1px; }
+
+  /* Piutang/static effect when jumpscare */
+  #staticOverlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 50;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+
+  /* ===== HUD BAR ===== */
+  #hudBar {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 25%;
+    background: linear-gradient(to bottom, #0d0d0d, #000);
+    border-top: 2px solid #1a1a1a;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 20px;
+  }
+
+  /* Power meter */
+  #powerBox {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #333;
+    border-radius: 4px;
+  }
+  #powerLabel { font-size: 11px; color: #888; letter-spacing: 2px; margin-bottom: 4px; }
+  #powerMeter {
+    width: 150px;
+    height: 14px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  #powerBar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #00ff00, #ffff00);
+    transition: width 0.5s, background 0.5s;
+  }
+  #powerPercent { font-size: 20px; font-weight: 700; color: #0f0; font-family: 'Courier New'; margin-top: 2px; }
+  #powerUsage { font-size: 9px; color: #666; margin-top: 2px; }
+
+  /* Time / night display */
+  #timeBox {
+    flex: 1;
+    text-align: center;
+  }
+  #nightDisplay {
+    font-family: 'Creepster', cursive;
+    font-size: 28px;
+    color: #c8a400;
+    text-shadow: 0 0 10px #c8a400;
+    letter-spacing: 3px;
+  }
+  #timeDisplay {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    font-family: 'Courier New';
+    letter-spacing: 4px;
+  }
+
+  /* Control buttons */
+  #controlBox {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ctrl-btn {
+    padding: 8px 16px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    border: 2px solid;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    min-width: 130px;
+  }
+  #camBtn {
+    background: rgba(0,100,200,0.2);
+    color: #4af;
+    border-color: #4af;
+  }
+  #camBtn:hover, #camBtn.active {
+    background: rgba(0,100,200,0.5);
+    box-shadow: 0 0 15px #4af;
+  }
+  #audioBtn {
+    background: rgba(150,0,0,0.2);
+    color: #f88;
+    border-color: #f88;
+  }
+  #audioBtn:hover, #audioBtn.active {
+    background: rgba(150,0,0,0.4);
+    box-shadow: 0 0 15px #f88;
+  }
+
+  /* Survival message */
+  #survivalMsg {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #444;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  /* ===== CAMERA SCREEN ===== */
+  #cameraScreen {
+    flex-direction: column;
+    background: #000;
+    z-index: 20;
+  }
+  #camView {
+    flex: 1;
+    position: relative;
+    background: #050505;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #camFeed {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: none;
+    position: relative;
+  }
+  #camOverlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(0,255,0,0.03) 50%, transparent 50%),
+      linear-gradient(90deg, rgba(0,255,0,0.01) 50%, transparent 50%);
+    background-size: 100% 4px, 4px 100%;
+    mix-blend-mode: overlay;
+  }
+  #camStatic {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+  #camRoomName {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    font-size: 14px;
+    color: rgba(0,255,0,0.8);
+    letter-spacing: 3px;
+    font-family: 'Courier New';
+    text-shadow: 0 0 8px #0f0;
+  }
+  #camTimestamp {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 12px;
+    color: rgba(0,255,0,0.6);
+    font-family: 'Courier New';
+  }
+  #camContent {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Room visual */
+  .cam-room {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .room-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #0a0a0a;
+  }
+  .room-name-plate {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(0,255,0,0.3);
+    padding: 4px 12px;
+    font-size: 10px;
+    color: rgba(0,255,0,0.7);
+    letter-spacing: 2px;
+    font-family: 'Courier New';
+  }
+  .animatronic-in-room {
+    width: 140px;
+    height: 160px;
+    object-fit: contain;
+    filter: brightness(0.25) sepia(1) hue-rotate(300deg) saturate(2);
+    position: absolute;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .animatronic-placeholder {
+    width: 140px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    filter: brightness(0.4);
+    position: absolute;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+
+  /* Camera selector */
+  #camSelector {
+    height: 22%;
+    background: #0a0a0a;
+    border-top: 2px solid #1a1a1a;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    gap: 8px;
+    overflow-x: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cam-btn {
+    padding: 5px 10px;
+    font-family: 'Courier New';
+    font-size: 11px;
+    background: rgba(0,255,0,0.05);
+    color: rgba(0,255,0,0.6);
+    border: 1px solid rgba(0,255,0,0.3);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .cam-btn:hover, .cam-btn.selected {
+    background: rgba(0,255,0,0.2);
+    color: #0f0;
+    border-color: #0f0;
+    box-shadow: 0 0 8px rgba(0,255,0,0.3);
+  }
+  #closeCamBtn {
+    padding: 6px 16px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    background: rgba(200,0,0,0.2);
+    color: #f88;
+    border: 2px solid #f88;
+    cursor: pointer;
+    letter-spacing: 2px;
+    margin-left: auto;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  #closeCamBtn:hover {
+    background: rgba(200,0,0,0.4);
+    box-shadow: 0 0 10px #f88;
+  }
+
+  /* ===== JUMPSCARE ===== */
+  #jumpscareScreen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    z-index: 999;
+  }
+  #jumpscareImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(3) hue-rotate(330deg) brightness(1.5) contrast(1.5);
+    animation: jsFrenzy 0.05s infinite;
+    display: none;
+  }
+  #jumpscareImgPlaceholder {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 200px;
+    animation: jsFrenzy 0.05s infinite;
+  }
+  @keyframes jsFrenzy {
+    0% { transform: scale(1) rotate(-1deg); filter: saturate(3) hue-rotate(330deg) brightness(1.5) contrast(1.5); }
+    25% { transform: scale(1.05) rotate(1deg) translateX(-5px); filter: saturate(5) hue-rotate(340deg) brightness(2) contrast(2); }
+    50% { transform: scale(0.98) rotate(-2deg) translateX(5px); filter: saturate(3) hue-rotate(350deg) brightness(1.8) contrast(1.8); }
+    75% { transform: scale(1.03) rotate(1deg); filter: saturate(4) hue-rotate(360deg) brightness(2.2) contrast(2); }
+    100% { transform: scale(1) rotate(0deg); filter: saturate(3) hue-rotate(330deg) brightness(1.5) contrast(1.5); }
+  }
+  #jsText {
+    position: absolute;
+    font-family: 'Creepster', cursive;
+    font-size: 100px;
+    color: #f00;
+    text-shadow: 0 0 40px #f00, 0 0 80px #f00;
+    letter-spacing: 10px;
+    animation: jsFrenzy 0.1s infinite;
+    z-index: 10;
+    text-align: center;
+  }
+
+  /* ===== NIGHT WIN SCREEN ===== */
+  #winScreen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #001a00 0%, #000 70%);
+    z-index: 90;
+  }
+  #winTitle {
+    font-family: 'Creepster', cursive;
+    font-size: 52px;
+    color: #0f0;
+    text-shadow: 0 0 30px #0f0;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+    animation: winPulse 2s ease-in-out infinite;
+  }
+  @keyframes winPulse {
+    0%, 100% { text-shadow: 0 0 20px #0f0; }
+    50% { text-shadow: 0 0 60px #0f0, 0 0 100px #0f0; }
+  }
+  #winMsg { font-size: 18px; color: #aaa; margin-bottom: 10px; letter-spacing: 3px; text-align: center; }
+  #winNight { font-size: 14px; color: #666; margin-bottom: 40px; letter-spacing: 4px; }
+  #nextNightBtn {
+    padding: 12px 40px;
+    font-family: 'Creepster', cursive;
+    font-size: 26px;
+    background: #003300;
+    color: #0f0;
+    border: 3px solid #0f0;
+    cursor: pointer;
+    letter-spacing: 3px;
+    transition: all 0.3s;
+  }
+  #nextNightBtn:hover {
+    background: #004400;
+    box-shadow: 0 0 25px #0f0;
+  }
+
+  /* ===== GAME OVER SCREEN ===== */
+  #gameoverScreen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    z-index: 90;
+  }
+  #gameoverTitle {
+    font-family: 'Creepster', cursive;
+    font-size: 70px;
+    color: #8b0000;
+    text-shadow: 0 0 40px #ff0000;
+    letter-spacing: 5px;
+    margin-bottom: 30px;
+    animation: flicker 2s infinite;
+  }
+  #gameoverMsg { font-size: 16px; color: #666; margin-bottom: 40px; letter-spacing: 3px; }
+  #retryBtn {
+    padding: 12px 40px;
+    font-family: 'Creepster', cursive;
+    font-size: 26px;
+    background: #1a0000;
+    color: #f88;
+    border: 3px solid #8b0000;
+    cursor: pointer;
+    letter-spacing: 3px;
+    transition: all 0.3s;
+  }
+  #retryBtn:hover {
+    background: #2a0000;
+    box-shadow: 0 0 20px #8b0000;
+  }
+
+  /* Power out */
+  #powerOutOverlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #000;
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  #powerOutOverlay.active { display: flex; }
+  #powerOutMsg {
+    font-family: 'Creepster', cursive;
+    font-size: 36px;
+    color: #8b0000;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+    animation: flicker 1s infinite;
+  }
+  #powerOutSub { font-size: 14px; color: #333; letter-spacing: 3px; }
+
+  /* Ambalabu silhouette in dark */
+  #darkAmbalabu {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 120px;
+    opacity: 0;
+    transition: opacity 1s;
+    filter: brightness(0.1);
+    display: none;
+  }
+  #darkAmbalabu.visible { opacity: 0.5; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.4; }
+    97% { opacity: 1; }
+    98% { opacity: 0.1; }
+    99% { opacity: 0.9; }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  /* CRT scanlines */
+  #gameScreen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Notifications */
+  #notifications {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .notif {
+    background: rgba(0,0,0,0.85);
+    border: 1px solid #555;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 2px;
+    text-align: center;
+    animation: notifFade 3s forwards;
+  }
+  @keyframes notifFade {
+    0% { opacity: 0; transform: translateY(-5px); }
+    15% { opacity: 1; transform: translateY(0); }
+    70% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Instructions */
+  #instructions {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    font-size: 9px;
+    color: #333;
+    letter-spacing: 1px;
+    line-height: 1.8;
+    text-align: right;
+    z-index: 6;
+  }
+
+  /* ===== HALLWAY EFFECT ===== */
+  .hallway-bg {
+    background: 
+      linear-gradient(to bottom, #080808, #101010),
+      repeating-linear-gradient(90deg, transparent 0, transparent 50px, rgba(255,255,255,0.01) 50px, rgba(255,255,255,0.01) 51px);
+    position: relative;
+  }
+  .hallway-bg::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.7) 100%);
+  }
+
+  /* Shows file info */
+  #fileInfo {
+    position: absolute;
+    bottom: 5px;
+    right: 10px;
+    font-size: 9px;
+    color: #333;
+    letter-spacing: 1px;
+    font-family: 'Courier New';
+  }
+
+  /* 6AM sequence */
+  #sixamOverlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    transition: opacity 0.1s;
+  }
+  #sixamText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Creepster', cursive;
+    font-size: 80px;
+    color: #000;
+    letter-spacing: 10px;
+    z-index: 61;
+    opacity: 0;
+    text-align: center;
+  }
+
+  /* Ventilation sound indicator */
+  #ventIndicator {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    font-size: 9px;
+    color: #333;
+    letter-spacing: 2px;
+  }
+  #ventIndicator.alert { color: #f88; animation: flicker 1s infinite; }
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO SCREEN ===== -->
+<div id="introScreen" class="screen active">
+  <div id="introTitle">FIVE NIGHTS AT AMBALABU'S</div>
+  <div id="introSub">ORIGINAL EXPERIENCE</div>
+  <img id="ambalabIntroImg" src="e1.png" alt="Ambalabu" onerror="this.style.display='none'; document.getElementById('introImgFallback').style.display='flex';">
+  <div id="introImgFallback" style="display:none; width:220px; height:220px; margin-bottom:30px; background:radial-gradient(circle,#3a2000,#1a0a00); border:3px solid #c8a400; border-radius:50%; align-items:center; justify-content:center; font-size:80px; animation:pulse 2s ease-in-out infinite; filter:drop-shadow(0 0 30px rgba(255,150,0,0.7));">🐛</div>
+  <div id="introProgress"><div id="introProgressBar"></div></div>
+  <div id="introTimer">Memuat pesan... 0 / 44 detik</div>
+  <div id="introText">Sedang memutar pesan pengenalan Ambalabu...<br><br><em style="color:#666; font-size:12px;">(Pastikan file audio "p1" ada di folder yang sama dengan game ini)</em></div>
+  <button id="startBtn" onclick="goToMenu()">▶ MULAI BERMAIN</button>
+</div>
+
+<!-- ===== MENU SCREEN ===== -->
+<div id="menuScreen" class="screen">
+  <div id="menuTitle">FIVE NIGHTS AT<br>AMBALABU'S</div>
+  <div id="menuSub">SURVIVAL HORROR</div>
+  <button class="menuBtn" onclick="startNight(currentNight)">▶ MALAM KE-<span id="menuNightNum">1</span></button>
+  <button class="menuBtn" onclick="startNight(1)">↺ MULAI DARI MALAM 1</button>
+  <button class="menuBtn" onclick="showHowTo()">? CARA BERMAIN</button>
+  <div id="nightLabel">PROGRESS: MALAM <span id="menuNightLabel">1</span> / 5</div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="gameScreen" class="screen">
+  <!-- Office View -->
+  <div id="officeView">
+    <div id="officeBg">
+      <!-- Walls -->
+      <div class="wall-left"></div>
+      <div class="wall-right"></div>
+      
+      <!-- Desk -->
+      <div class="desk-line"></div>
+      <div class="desk-fan">[ FAN ]</div>
+      <div class="desk-monitor">CAMS<br>ONLINE</div>
+
+      <!-- Door areas -->
+      <div class="door-area left" id="doorAreaLeft">
+        <div class="door-panel" id="doorLeft">
+          <div class="animatronic-at-door" id="ambLeft">
+            <img src="e1.png" alt="Ambalabu" onerror="this.outerHTML='<div class=\'amb-placeholder\'>👁</div>'">
+          </div>
+          <div class="door-closed-bar">TUTUP</div>
+          <div class="door-label">PINTU KIRI</div>
+        </div>
+      </div>
+      <div class="door-area right" id="doorAreaRight">
+        <div class="door-panel" id="doorRight">
+          <div class="animatronic-at-door" id="ambRight">
+            <img src="e1.png" alt="Ambalabu" onerror="this.outerHTML='<div class=\'amb-placeholder\'>👁</div>'">
+          </div>
+          <div class="door-closed-bar">TUTUP</div>
+          <div class="door-label">PINTU KANAN</div>
+        </div>
+      </div>
+
+      <!-- Light buttons -->
+      <div class="light-btn left" id="lightBtnLeft" onmousedown="startLight('left')" onmouseup="stopLight('left')" onmouseleave="stopLight('left')">💡</div>
+      <div class="light-btn right" id="lightBtnRight" onmousedown="startLight('right')" onmouseup="stopLight('right')" onmouseleave="stopLight('right')">💡</div>
+
+      <!-- Door buttons -->
+      <div class="door-btn left" id="doorBtnLeft" onclick="toggleDoor('left')">PINTU</div>
+      <div class="door-btn right" id="doorBtnRight" onclick="toggleDoor('right')">PINTU</div>
+
+      <!-- Camera panel button -->
+      <div id="cameraPanel" onclick="openCamera()">
+        <div id="camIcon">📷</div>
+        <div id="camText">KAMERA</div>
+      </div>
+
+      <!-- Light overlays -->
+      <div id="lightOverlayLeft"></div>
+      <div id="lightOverlayRight"></div>
+
+      <!-- Static overlay -->
+      <div id="staticOverlay"></div>
+
+      <!-- Power out -->
+      <div id="powerOutOverlay">
+        <img id="darkAmbalabuImg" src="e1.png" alt="" style="position:absolute; width:60%; height:60%; object-fit:contain; opacity:0; filter:brightness(0.08);" onerror="this.style.display='none'; document.getElementById('darkAmbalabuEmoji').style.display='block'">
+        <div id="darkAmbalabuEmoji" style="display:none; position:absolute; font-size:200px; opacity:0; filter:brightness(0.1);">🐛</div>
+        <div id="powerOutMsg">⚡ LISTRIK HABIS ⚡</div>
+        <div id="powerOutSub">Ambalabu sedang mendekat...</div>
+      </div>
+
+      <!-- 6AM -->
+      <div id="sixamOverlay"></div>
+      <div id="sixamText">6 PAGI!</div>
+
+      <!-- Notifications -->
+      <div id="notifications"></div>
+
+      <!-- Instructions -->
+      <div id="instructions">
+        [L] LAMPU KIRI<br>
+        [R] LAMPU KANAN<br>
+        [A] PINTU KIRI<br>
+        [D] PINTU KANAN<br>
+        [C] KAMERA<br>
+        [T] AUDIO UMPAN
+      </div>
+
+      <!-- Vent indicator -->
+      <div id="ventIndicator">VENTILASI: OK</div>
+
+      <!-- File info -->
+      <div id="fileInfo">e1.png | p1 (audio)</div>
+
+    </div>
+  </div>
+
+  <!-- HUD Bar -->
+  <div id="hudBar">
+    <div id="powerBox">
+      <div id="powerLabel">⚡ DAYA</div>
+      <div id="powerMeter"><div id="powerBar"></div></div>
+      <div id="powerPercent">100%</div>
+      <div id="powerUsage">Penggunaan: <span id="powerRate">1</span>%/unit</div>
+    </div>
+    <div id="timeBox">
+      <div id="nightDisplay">MALAM KE-<span id="nightNum">1</span></div>
+      <div id="timeDisplay" id="timeDisp">12:00 AM</div>
+      <div id="survivalMsg">Bertahan hingga pukul 6 pagi</div>
+    </div>
+    <div id="controlBox">
+      <button class="ctrl-btn" id="camBtn" onclick="openCamera()">📷 KAMERA [C]</button>
+      <button class="ctrl-btn" id="audioBtn" onclick="playAudioLure()">🔊 AUDIO UMPAN [T]</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CAMERA SCREEN ===== -->
+<div id="cameraScreen" class="screen">
+  <div id="camView">
+    <div id="camContent">
+      <!-- Rendered by JS -->
+    </div>
+    <div id="camOverlay"></div>
+    <div id="camRoomName">CAM 1A - PANGGUNG UTAMA</div>
+    <div id="camTimestamp"></div>
+    <canvas id="camStatic" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0.08;"></canvas>
+  </div>
+  <div id="camSelector">
+    <button class="cam-btn selected" onclick="selectCam('1A','PANGGUNG UTAMA',true)">CAM 1A<br>Panggung</button>
+    <button class="cam-btn" onclick="selectCam('1B','RUANG BELAKANG',false)">CAM 1B<br>Belakang</button>
+    <button class="cam-btn" onclick="selectCam('1C','SUPPLY CLOSET',false)">CAM 1C<br>Gudang</button>
+    <button class="cam-btn" onclick="selectCam('2A','RESTORAN',false)">CAM 2A<br>Restoran</button>
+    <button class="cam-btn" onclick="selectCam('2B','DAPUR',false)">CAM 2B<br>Dapur</button>
+    <button class="cam-btn" onclick="selectCam('3','LORONG BARAT',false)">CAM 3<br>Lor. Barat</button>
+    <button class="cam-btn" onclick="selectCam('4A','LORONG TIMUR',false)">CAM 4A<br>Lor. Timur</button>
+    <button class="cam-btn" onclick="selectCam('4B','BELAKANG PANGGUNG',false)">CAM 4B<br>Bkng Panggung</button>
+    <button class="cam-btn" onclick="selectCam('5','TOILET',false)">CAM 5<br>Toilet</button>
+    <button class="cam-btn" onclick="selectCam('6','PINTU KIRI',false)">CAM 6<br>Pintu Kiri</button>
+    <button class="cam-btn" onclick="selectCam('7','PINTU KANAN',false)">CAM 7<br>Pintu Kanan</button>
+    <button id="closeCamBtn" onclick="closeCamera()">✕ TUTUP KAMERA</button>
+  </div>
+</div>
+
+<!-- ===== JUMPSCARE SCREEN ===== -->
+<div id="jumpscareScreen" class="screen">
+  <img id="jumpscareImg" src="e1.png" alt="AMBALABU" onerror="this.style.display='none'; document.getElementById('jumpscareEmoji').style.display='flex'">
+  <div id="jumpscareEmoji" style="display:none; width:100%; height:100%; background:#000; align-items:center; justify-content:center; font-size:200px; animation:jsFrenzy 0.05s infinite;">🐛</div>
+  <div id="jsText">AMBALABU!</div>
+</div>
+
+<!-- ===== WIN SCREEN ===== -->
+<div id="winScreen" class="screen">
+  <div id="winTitle">☀ SELAMAT! ☀</div>
+  <div id="winMsg">ANDA BERTAHAN MELEWATI MALAM INI!</div>
+  <div id="winNight">MALAM KE-<span id="winNightNum">1</span> SELESAI</div>
+  <button id="nextNightBtn" onclick="nextNight()">▶ MALAM BERIKUTNYA</button>
+</div>
+
+<!-- ===== GAME OVER SCREEN ===== -->
+<div id="gameoverScreen" class="screen">
+  <div id="gameoverTitle">GAME OVER</div>
+  <div id="gameoverMsg">AMBALABU MENEMUKAN ANDA...</div>
+  <button id="retryBtn" onclick="retryNight()">↺ COBA LAGI</button>
+</div>
+
+<audio id="audioP1" loop></audio>
+<audio id="audioJumpscare"></audio>
+<audio id="audioDoor"></audio>
+<audio id="audioPhone"></audio>
+<audio id="audioLure"></audio>
+
+<script>
+// ============================================================
+// FIVE NIGHTS AT AMBALABU'S - FULL GAME ENGINE
+// ============================================================
+
+// --- Game State ---
+let currentNight = 1;
+let gameRunning = false;
+let power = 100;
+let hour = 0; // 0 = 12AM, 6 = 6AM
+let nightTime = 0;
+let powerDrain = 0;
+let leftDoorClosed = false;
+let rightDoorClosed = false;
+let leftLightOn = false;
+let rightLightOn = false;
+let cameraOpen = false;
+let audioLureActive = false;
+
+// Ambalabu AI state - per night difficulty
+let ambalabAI = { left: 0, right: 0, vent: 0, stage: 0 };
+let ambalabPosition = { left: null, right: null }; // room positions
+let atLeftDoor = false;
+let atRightDoor = false;
+let atVent = false;
+
+let powerOutTimer = null;
+let jumpscareTimer = null;
+let gameloopInterval = null;
+let hourInterval = null;
+let powerInterval = null;
+let aiMoveInterval = null;
+let aiCheckInterval = null;
+let camStaticInterval = null;
+
+// Night difficulties [leftAI, rightAI, ventAI, stageAI]
+const NIGHT_DIFFICULTY = {
+  1: [0, 3, 0, 1],
+  2: [3, 5, 1, 2],
+  3: [5, 7, 3, 4],
+  4: [8, 9, 5, 6],
+  5: [10, 10, 8, 9]
+};
+
+// AI Rooms (movement path)
+const LEFT_PATH  = ['stage', '1B', '1C', 'leftHall', 'leftDoor'];
+const RIGHT_PATH = ['stage', '2A', '2B', 'rightHall', 'rightDoor'];
+const VENT_PATH  = ['1C', 'vent1', 'vent2', 'ventOffice'];
+
+const roomNames = {
+  'stage': 'PANGGUNG UTAMA',
+  '1B': 'RUANG BELAKANG',
+  '1C': 'GUDANG',
+  '2A': 'RESTORAN',
+  '2B': 'DAPUR',
+  'leftHall': 'LORONG BARAT',
+  'rightHall': 'LORONG TIMUR',
+  'leftDoor': 'PINTU KIRI',
+  'rightDoor': 'PINTU KANAN'
+};
+
+// AI positions
+let leftAmb = { path: LEFT_PATH, pos: 0 };
+let rightAmb = { path: RIGHT_PATH, pos: 0 };
+
+// CAM mapping room to cam
+const roomToCam = {
+  '1A': 'stage', '1B': '1B', '1C': '1C',
+  '2A': '2A', '2B': '2B',
+  '3': 'leftHall', '4A': 'rightHall',
+  '4B': 'backstage', '5': 'bathroom',
+  '6': 'leftDoor', '7': 'rightDoor'
+};
+
+let currentCam = '1A';
+
+// ============================================================
+// INTRO
+// ============================================================
+let introElapsed = 0;
+let introInterval = null;
+
+function initIntro() {
+  const audio = document.getElementById('audioP1');
+  // Try multiple formats
+  const formats = ['p1.mp3','p1.ogg','p1.wav','p1.m4a'];
+  let loaded = false;
+  for (const f of formats) {
+    const a = new Audio(f);
+    a.addEventListener('canplaythrough', () => {
+      if (!loaded) {
+        loaded = true;
+        document.getElementById('audioP1').src = f;
+        document.getElementById('audioP1').play().catch(()=>{});
+      }
+    }, {once: true});
+    a.load();
+  }
+
+  // 44-second countdown regardless of audio
+  introElapsed = 0;
+  introInterval = setInterval(() => {
+    introElapsed++;
+    const pct = Math.min((introElapsed / 44) * 100, 100);
+    document.getElementById('introProgressBar').style.width = pct + '%';
+    document.getElementById('introTimer').textContent = `Pengenalan Ambalabu: ${introElapsed} / 44 detik`;
+    
+    const texts = [
+      `Halo kamu... selamat datang di Ambalabu's Pizza!`,
+      `Aku akan menjelaskan tentang Ambalabu, makhluk animatronik kami yang sangat istimewa...`,
+      `Ambalabu adalah karakter maskot restoran ini. Ia terlihat lucu... di siang hari.`,
+      `Tapi di malam hari... sistem pengaturnya berubah. Mereka mulai bergerak sendiri.`,
+      `Tugasmu adalah bertahan dari jam 12 malam hingga jam 6 pagi.`,
+      `Pantau kamera, jaga pintu, dan hemat daya listrik!`,
+      `Ambalabu SANGAT tidak suka ketika kamu melihatnya melalui kamera terlalu lama...`,
+      `Gunakan tombol pintu dan lampu dengan bijak, karena itu memakan daya!`,
+      `Jika daya habis... Ambalabu akan datang... dan kamu tidak akan bisa menghentikannya.`,
+      `Selamat bekerja, penjaga malam. Semoga kamu selamat malam ini... 😈`
+    ];
+    const idx = Math.min(Math.floor((introElapsed / 44) * texts.length), texts.length-1);
+    document.getElementById('introText').innerHTML = `<em style="color:#ddd;">"${texts[idx]}"</em>`;
+    
+    if (introElapsed >= 44) {
+      clearInterval(introInterval);
+      document.getElementById('startBtn').style.display = 'block';
+      document.getElementById('introTimer').textContent = '✓ Pengenalan selesai! Tekan tombol untuk mulai.';
+    }
+  }, 1000);
+}
+
+function goToMenu() {
+  clearInterval(introInterval);
+  try { document.getElementById('audioP1').pause(); } catch(e){}
+  showScreen('menuScreen');
+  updateMenuUI();
+}
+
+function updateMenuUI() {
+  document.getElementById('menuNightNum').textContent = currentNight;
+  document.getElementById('menuNightLabel').textContent = currentNight;
+}
+
+function showHowTo() {
+  const msg = `CARA BERMAIN:\n\n` +
+    `• Pantau kamera untuk melacak Ambalabu\n` +
+    `• Ambalabu bergerak antar ruangan\n` +
+    `• Nyalakan lampu untuk melihat apakah ia ada di pintu\n` +
+    `• Tutup pintu jika Ambalabu ada di sana\n` +
+    `• Hemat daya! Pintu & lampu menghabiskan daya\n` +
+    `• Bertahan hingga pukul 6 pagi\n` +
+    `• Jika daya habis... kamu tidak bisa menutup pintu!\n\n` +
+    `KONTROL:\n` +
+    `• [C] = Buka/Tutup Kamera\n` +
+    `• [A] = Pintu Kiri\n` +
+    `• [D] = Pintu Kanan\n` +
+    `• [L] = Lampu Kiri (tahan)\n` +
+    `• [R] = Lampu Kanan (tahan)\n` +
+    `• [T] = Audio Umpan`;
+  alert(msg);
+}
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// START NIGHT
+// ============================================================
+function startNight(night) {
+  currentNight = night;
+  gameRunning = true;
+  power = 100;
+  hour = 0;
+  nightTime = 0;
+  leftDoorClosed = false;
+  rightDoorClosed = false;
+  leftLightOn = false;
+  rightLightOn = false;
+  cameraOpen = false;
+  audioLureActive = false;
+  atLeftDoor = false;
+  atRightDoor = false;
+  atVent = false;
+
+  // Set AI difficulty
+  const diff = NIGHT_DIFFICULTY[Math.min(night, 5)];
+  ambalabAI = { left: diff[0], right: diff[1], vent: diff[2], stage: diff[3] };
+
+  // Reset positions
+  leftAmb = { path: LEFT_PATH, pos: 0 };
+  rightAmb = { path: RIGHT_PATH, pos: 0 };
+
+  // Reset UI
+  document.getElementById('doorLeft').classList.remove('closed');
+  document.getElementById('doorRight').classList.remove('closed');
+  document.getElementById('doorBtnLeft').classList.remove('closed');
+  document.getElementById('doorBtnRight').classList.remove('closed');
+  document.getElementById('lightBtnLeft').classList.remove('on');
+  document.getElementById('lightBtnRight').classList.remove('on');
+  document.getElementById('lightOverlayLeft').style.opacity = 0;
+  document.getElementById('lightOverlayRight').style.opacity = 0;
+  document.getElementById('ambLeft').classList.remove('visible');
+  document.getElementById('ambRight').classList.remove('visible');
+  document.getElementById('powerOutOverlay').classList.remove('active');
+  document.getElementById('sixamOverlay').style.opacity = 0;
+  document.getElementById('sixamText').style.opacity = 0;
+  document.getElementById('ventIndicator').textContent = 'VENTILASI: OK';
+  document.getElementById('ventIndicator').classList.remove('alert');
+
+  document.getElementById('nightNum').textContent = night;
+  updatePowerUI();
+  updateTimeUI();
+
+  showScreen('gameScreen');
+  showNotif(`MALAM KE-${night} DIMULAI`);
+  if (night === 1) showNotif('Bertahan hingga pukul 6 pagi!');
+
+  clearAllIntervals();
+  startGameLoops();
+}
+
+function clearAllIntervals() {
+  [gameloopInterval, hourInterval, powerInterval, aiMoveInterval, aiCheckInterval, camStaticInterval].forEach(i => { if(i) clearInterval(i); });
+}
+
+function startGameLoops() {
+  // Power drain every second
+  powerInterval = setInterval(updatePower, 1000);
+  // Time advance: 1 in-game hour = 90 real seconds (12AM to 6AM = 6 hours = ~9 min)
+  hourInterval = setInterval(advanceHour, 90000);
+  // AI movement every few seconds
+  aiMoveInterval = setInterval(moveAI, getAIMoveInterval());
+  // AI door check every second
+  aiCheckInterval = setInterval(checkAIDoor, 1000);
+  // Camera static
+  camStaticInterval = setInterval(drawStatic, 100);
+}
+
+function getAIMoveInterval() {
+  // Faster on higher nights
+  return Math.max(3000, 8000 - currentNight * 1000);
+}
+
+// ============================================================
+// POWER SYSTEM
+// ============================================================
+function getPowerDrain() {
+  let drain = 1; // base
+  if (leftDoorClosed) drain++;
+  if (rightDoorClosed) drain++;
+  if (leftLightOn) drain += 0.5;
+  if (rightLightOn) drain += 0.5;
+  if (cameraOpen) drain += 0.5;
+  if (audioLureActive) drain += 0.5;
+  return drain;
+}
+
+function updatePower() {
+  if (!gameRunning) return;
+  const drain = getPowerDrain();
+  power -= drain * 0.5; // per second
+  if (power < 0) power = 0;
+  document.getElementById('powerRate').textContent = Math.floor(drain);
+  updatePowerUI();
+  if (power <= 0) triggerPowerOut();
+}
+
+function updatePowerUI() {
+  const pct = Math.max(0, power);
+  document.getElementById('powerPercent').textContent = Math.floor(pct) + '%';
+  document.getElementById('powerBar').style.width = pct + '%';
+  const r = pct < 30 ? 255 : 0;
+  const g = pct > 30 ? 255 : 0;
+  document.getElementById('powerBar').style.background = pct < 30
+    ? `linear-gradient(90deg, #ff0000, #ff4400)`
+    : pct < 60
+    ? `linear-gradient(90deg, #ffaa00, #ffcc00)`
+    : `linear-gradient(90deg, #00ff00, #aaff00)`;
+  document.getElementById('powerPercent').style.color = pct < 30 ? '#ff4444' : pct < 60 ? '#ffaa00' : '#00ff00';
+}
+
+function triggerPowerOut() {
+  if (!gameRunning) return;
+  gameRunning = false;
+  clearAllIntervals();
+
+  // Force doors open
+  if (leftDoorClosed) toggleDoor('left');
+  if (rightDoorClosed) toggleDoor('right');
+
+  document.getElementById('powerOutOverlay').classList.add('active');
+  const img = document.getElementById('darkAmbalabuImg');
+  const emoji = document.getElementById('darkAmbalabuEmoji');
+  
+  // Fade in ambalabu silhouette
+  setTimeout(() => {
+    img.style.opacity = '0.5';
+    emoji.style.opacity = '0.5';
+  }, 3000);
+
+  // After ~10 seconds, jumpscare
+  setTimeout(() => {
+    document.getElementById('powerOutOverlay').classList.remove('active');
+    triggerJumpscare();
+  }, 10000 + Math.random() * 5000);
+}
+
+// ============================================================
+// TIME SYSTEM
+// ============================================================
+function advanceHour() {
+  if (!gameRunning) return;
+  hour++;
+  updateTimeUI();
+  if (hour >= 6) triggerSixAM();
+}
+
+function updateTimeUI() {
+  const times = ['12:00 AM','1:00 AM','2:00 AM','3:00 AM','4:00 AM','5:00 AM','6:00 AM'];
+  document.getElementById('timeDisplay').textContent = times[Math.min(hour, 6)];
+}
+
+function triggerSixAM() {
+  gameRunning = false;
+  clearAllIntervals();
+  // Flash white
+  const overlay = document.getElementById('sixamOverlay');
+  const text = document.getElementById('sixamText');
+  overlay.style.opacity = '1';
+  text.style.opacity = '1';
+  
+  // Bell sound simulation via oscillator
+  playSixAMSound();
+
+  setTimeout(() => {
+    overlay.style.opacity = '0';
+    text.style.opacity = '0';
+    document.getElementById('winNightNum').textContent = currentNight;
+    currentNight++;
+    showScreen('winScreen');
+  }, 2500);
+}
+
+function playSixAMSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const freqs = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    freqs.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = f;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.3);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.3 + 0.5);
+      o.start(ctx.currentTime + i * 0.3);
+      o.stop(ctx.currentTime + i * 0.3 + 0.5);
+    });
+  } catch(e){}
+}
+
+// ============================================================
+// AI MOVEMENT SYSTEM
+// ============================================================
+function moveAI() {
+  if (!gameRunning) return;
+
+  // Left Ambalabu movement
+  if (ambalabAI.left > 0 && !atLeftDoor) {
+    const roll = Math.floor(Math.random() * 20);
+    if (roll < ambalabAI.left) {
+      if (leftAmb.pos < leftAmb.path.length - 1) {
+        leftAmb.pos++;
+        const room = leftAmb.path[leftAmb.pos];
+        if (room === 'leftDoor') {
+          atLeftDoor = true;
+          document.getElementById('ambLeft').classList.add('visible');
+          if (currentCam === '6') showNotif('⚠ AMBALABU TERLIHAT DI PINTU KIRI!');
+        }
+      }
+    }
+  }
+
+  // Right Ambalabu movement
+  if (ambalabAI.right > 0 && !atRightDoor) {
+    const roll = Math.floor(Math.random() * 20);
+    if (roll < ambalabAI.right) {
+      if (rightAmb.pos < rightAmb.path.length - 1) {
+        rightAmb.pos++;
+        const room = rightAmb.path[rightAmb.pos];
+        if (room === 'rightDoor') {
+          atRightDoor = true;
+          document.getElementById('ambRight').classList.add('visible');
+          if (currentCam === '7') showNotif('⚠ AMBALABU TERLIHAT DI PINTU KANAN!');
+        }
+      }
+    }
+  }
+
+  // Vent ambalabu (if difficulty high enough)
+  if (ambalabAI.vent > 5 && !atVent) {
+    const roll = Math.floor(Math.random() * 20);
+    if (roll < ambalabAI.vent - 4) {
+      atVent = true;
+      document.getElementById('ventIndicator').textContent = '⚠ VENTILASI: BAHAYA';
+      document.getElementById('ventIndicator').classList.add('alert');
+      showNotif('⚠ Sesuatu bergerak di ventilasi!');
+    }
+  }
+
+  if (cameraOpen) updateCamView();
+}
+
+function checkAIDoor() {
+  if (!gameRunning) return;
+
+  // Check left door
+  if (atLeftDoor && !leftDoorClosed) {
+    // Ambalabu enters! Check if player has camera open
+    if (cameraOpen) {
+      // Higher chance of attack when camera is open
+      if (Math.random() < 0.15) {
+        closeCamera();
+        setTimeout(() => triggerJumpscare(), 200);
+        return;
+      }
+    } else {
+      if (Math.random() < 0.08) {
+        triggerJumpscare();
+        return;
+      }
+    }
+  }
+
+  // Check right door
+  if (atRightDoor && !rightDoorClosed) {
+    if (cameraOpen) {
+      if (Math.random() < 0.15) {
+        closeCamera();
+        setTimeout(() => triggerJumpscare(), 200);
+        return;
+      }
+    } else {
+      if (Math.random() < 0.08) {
+        triggerJumpscare();
+        return;
+      }
+    }
+  }
+
+  // Vent attack
+  if (atVent && !audioLureActive) {
+    if (Math.random() < 0.05) {
+      triggerJumpscare();
+      return;
+    }
+  }
+
+  // If audio lure active, reset vent ambalabu
+  if (audioLureActive && atVent) {
+    if (Math.random() < 0.3) {
+      atVent = false;
+      document.getElementById('ventIndicator').textContent = 'VENTILASI: OK';
+      document.getElementById('ventIndicator').classList.remove('alert');
+    }
+  }
+
+  // Randomly retreat if door closed for a while
+  if (atLeftDoor && leftDoorClosed && Math.random() < 0.03) {
+    atLeftDoor = false;
+    leftAmb.pos = Math.max(0, leftAmb.pos - 2);
+    document.getElementById('ambLeft').classList.remove('visible');
+    showNotif('Ambalabu pergi dari pintu kiri...');
+  }
+  if (atRightDoor && rightDoorClosed && Math.random() < 0.03) {
+    atRightDoor = false;
+    rightAmb.pos = Math.max(0, rightAmb.pos - 2);
+    document.getElementById('ambRight').classList.remove('visible');
+    showNotif('Ambalabu pergi dari pintu kanan...');
+  }
+}
+
+// ============================================================
+// JUMPSCARE
+// ============================================================
+function triggerJumpscare() {
+  if (!gameRunning && power > 0) return; // already dead (power out handles itself)
+  gameRunning = false;
+  clearAllIntervals();
+
+  // Play jumpscare sound
+  playJumpscareSound();
+
+  showScreen('jumpscareScreen');
+  setTimeout(() => {
+    showScreen('gameoverScreen');
+  }, 2500);
+}
+
+function playJumpscareSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) * 2;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const gain = ctx.createGain();
+    gain.gain.value = 1.5;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  } catch(e) {}
+}
+
+// ============================================================
+// DOOR SYSTEM
+// ============================================================
+function toggleDoor(side) {
+  if (!gameRunning) return;
+  if (side === 'left') {
+    leftDoorClosed = !leftDoorClosed;
+    document.getElementById('doorLeft').classList.toggle('closed', leftDoorClosed);
+    document.getElementById('doorBtnLeft').classList.toggle('closed', leftDoorClosed);
+    playDoorSound();
+  } else {
+    rightDoorClosed = !rightDoorClosed;
+    document.getElementById('doorRight').classList.toggle('closed', rightDoorClosed);
+    document.getElementById('doorBtnRight').classList.toggle('closed', rightDoorClosed);
+    playDoorSound();
+  }
+}
+
+function playDoorSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(80, ctx.currentTime);
+    o.frequency.linearRampToValueAtTime(40, ctx.currentTime + 0.3);
+    g.gain.setValueAtTime(0.3, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    o.start();
+    o.stop(ctx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+// ============================================================
+// LIGHT SYSTEM
+// ============================================================
+function startLight(side) {
+  if (!gameRunning) return;
+  if (side === 'left') {
+    leftLightOn = true;
+    document.getElementById('lightBtnLeft').classList.add('on');
+    document.getElementById('lightOverlayLeft').style.opacity = 1;
+  } else {
+    rightLightOn = true;
+    document.getElementById('lightBtnRight').classList.add('on');
+    document.getElementById('lightOverlayRight').style.opacity = 1;
+  }
+}
+
+function stopLight(side) {
+  if (side === 'left') {
+    leftLightOn = false;
+    document.getElementById('lightBtnLeft').classList.remove('on');
+    document.getElementById('lightOverlayLeft').style.opacity = 0;
+  } else {
+    rightLightOn = false;
+    document.getElementById('lightBtnRight').classList.remove('on');
+    document.getElementById('lightOverlayRight').style.opacity = 0;
+  }
+}
+
+// ============================================================
+// AUDIO LURE
+// ============================================================
+let audioLureTimeout = null;
+function playAudioLure() {
+  if (!gameRunning) return;
+  if (audioLureActive) return;
+  audioLureActive = true;
+  document.getElementById('audioBtn').classList.add('active');
+  showNotif('🔊 Audio umpan diaktifkan...');
+
+  // Play lure sound effect
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [440, 494, 523, 587].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = f;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.15, ctx.currentTime + i*0.2);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.2 + 0.4);
+      o.start(ctx.currentTime + i*0.2);
+      o.stop(ctx.currentTime + i*0.2 + 0.4);
+    });
+  } catch(e){}
+
+  if (audioLureTimeout) clearTimeout(audioLureTimeout);
+  audioLureTimeout = setTimeout(() => {
+    audioLureActive = false;
+    document.getElementById('audioBtn').classList.remove('active');
+  }, 5000);
+}
+
+// ============================================================
+// CAMERA SYSTEM
+// ============================================================
+function openCamera() {
+  if (!gameRunning) return;
+  cameraOpen = true;
+  document.getElementById('camBtn').classList.add('active');
+  showScreen('cameraScreen');
+  selectCam('1A', 'PANGGUNG UTAMA', true);
+  updateCamTimestamp();
+}
+
+function closeCamera() {
+  cameraOpen = false;
+  document.getElementById('camBtn').classList.remove('active');
+  showScreen('gameScreen');
+}
+
+function selectCam(camId, name, isStage) {
+  currentCam = camId;
+  document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('selected'));
+  event && event.target && event.target.classList && event.target.classList.add('selected');
+  document.getElementById('camRoomName').textContent = `CAM ${camId} - ${name}`;
+  renderCamRoom(camId, name);
+}
+
+function renderCamRoom(camId, name) {
+  const content = document.getElementById('camContent');
+  const room = roomToCam[camId] || camId;
+
+  // Check if ambalabu is in this room
+  const leftRoom = leftAmb.path[leftAmb.pos];
+  const rightRoom = rightAmb.path[rightAmb.pos];
+  const leftCamRoom = camIdToRoom(camId);
+  const hasLeftAmb = leftRoom === leftCamRoom;
+  const hasRightAmb = rightRoom === leftCamRoom;
+  const hasAmb = hasLeftAmb || hasRightAmb;
+
+  // Room colors by type
+  const roomColors = {
+    'stage': '#0a1a0a', '1B': '#0a0a1a', '1C': '#0a0a0a',
+    '2A': '#1a0a0a', '2B': '#0a0808', 'leftHall': '#050510',
+    'rightHall': '#100505', 'leftDoor': '#050505', 'rightDoor': '#050505',
+    'default': '#080808'
+  };
+  const bg = roomColors[room] || roomColors['default'];
+
+  let ambHTML = '';
+  if (hasAmb) {
+    ambHTML = `<img src="e1.png" class="animatronic-in-room" alt="Ambalabu" onerror="this.outerHTML='<div class=\\'animatronic-placeholder\\'>🐛</div>'">`;
+  }
+
+  // Room furniture by type
+  const furnitureMap = {
+    'stage': `<div style="position:absolute;bottom:20%;left:10%;width:80%;height:40%;background:linear-gradient(to bottom,#1a0a00,#0d0500);border-top:2px solid #2a1500;display:flex;align-items:center;justify-content:space-around;padding:0 20px">
+      <div style="font-size:8px;color:#2a1800;letter-spacing:2px">PANGGUNG PERTUNJUKAN</div>
+    </div>
+    <div style="position:absolute;bottom:58%;left:15%;width:20%;height:30%;background:#111;border:1px solid #1a1a1a;"></div>
+    <div style="position:absolute;bottom:58%;right:15%;width:20%;height:30%;background:#111;border:1px solid #1a1a1a;"></div>`,
+    '2A': `<div style="position:absolute;bottom:0;width:100%;height:35%;background:#0d0a08;border-top:1px solid #1a1208;display:flex;align-items:center;justify-content:space-around;">
+      <div style="width:40px;height:40px;background:#0a0a08;border:1px solid #1a1a10;font-size:8px;color:#222;display:flex;align-items:center;justify-content:center;">MEJA</div>
+      <div style="width:40px;height:40px;background:#0a0a08;border:1px solid #1a1a10;font-size:8px;color:#222;display:flex;align-items:center;justify-content:center;">MEJA</div>
+      <div style="width:40px;height:40px;background:#0a0a08;border:1px solid #1a1a10;font-size:8px;color:#222;display:flex;align-items:center;justify-content:center;">MEJA</div>
+    </div>`,
+  };
+  const furniture = furnitureMap[room] || '';
+
+  content.innerHTML = `
+    <div class="cam-room hallway-bg" style="background:${bg};">
+      <div class="room-bg" style="background:${bg};"></div>
+      ${furniture}
+      ${ambHTML}
+      <div class="room-name-plate">${name}</div>
+    </div>
+  `;
+
+  // Add noise/static effect
+  if (Math.random() < 0.1) {
+    content.style.filter = 'brightness(0.3)';
+    setTimeout(() => { content.style.filter = ''; }, 100);
+  }
+}
+
+function camIdToRoom(camId) {
+  const map = {
+    '1A': 'stage', '1B': '1B', '1C': '1C',
+    '2A': '2A', '2B': '2B',
+    '3': 'leftHall', '4A': 'rightHall',
+    '4B': 'backstage', '5': 'bathroom',
+    '6': 'leftDoor', '7': 'rightDoor'
+  };
+  return map[camId] || camId;
+}
+
+function updateCamView() {
+  if (cameraOpen) renderCamRoom(currentCam, document.getElementById('camRoomName').textContent.split(' - ')[1] || '');
+}
+
+function updateCamTimestamp() {
+  if (!cameraOpen) return;
+  const now = new Date();
+  document.getElementById('camTimestamp').textContent = 
+    `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  setTimeout(updateCamTimestamp, 1000);
+}
+
+function drawStatic() {
+  const canvas = document.getElementById('camStatic');
+  if (!canvas || !cameraOpen) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const imageData = ctx.createImageData(canvas.width, canvas.height);
+  for (let i = 0; i < imageData.data.length; i += 4) {
+    const v = Math.random() > 0.5 ? 30 : 0;
+    imageData.data[i] = imageData.data[i+1] = imageData.data[i+2] = v;
+    imageData.data[i+3] = 30;
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+function showNotif(msg) {
+  const container = document.getElementById('notifications');
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.remove(); }, 3000);
+}
+
+// ============================================================
+// WIN/LOSE
+// ============================================================
+function nextNight() {
+  if (currentNight > 5) {
+    showScreen('menuScreen');
+    alert('🎉 SELAMAT! Kamu telah menyelesaikan semua 5 malam!\n\nKamu adalah master keberanian melawan Ambalabu!');
+    currentNight = 1;
+    updateMenuUI();
+  } else {
+    startNight(currentNight);
+  }
+}
+
+function retryNight() {
+  startNight(currentNight - 1 < 1 ? 1 : currentNight - 1);
+}
+
+// ============================================================
+// KEYBOARD CONTROLS
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if (!gameRunning) return;
+  switch(e.key.toLowerCase()) {
+    case 'c': cameraOpen ? closeCamera() : openCamera(); break;
+    case 'a': toggleDoor('left'); break;
+    case 'd': toggleDoor('right'); break;
+    case 'l': startLight('left'); break;
+    case 'r': startLight('right'); break;
+    case 't': playAudioLure(); break;
+  }
+});
+document.addEventListener('keyup', (e) => {
+  switch(e.key.toLowerCase()) {
+    case 'l': stopLight('left'); break;
+    case 'r': stopLight('right'); break;
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+  // Try to load e1.png, if not found show fallback
+  const testImg = new Image();
+  testImg.onload = () => {};
+  testImg.onerror = () => {};
+  testImg.src = 'e1.png';
+
+  // Start intro
+  setTimeout(initIntro, 500);
+};
+</script>
+</body>
+</html>
